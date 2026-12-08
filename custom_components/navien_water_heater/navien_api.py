@@ -1,4 +1,5 @@
 import asyncio
+import copy
 import enum
 import json
 import logging
@@ -395,6 +396,9 @@ class NavilinkChannel:
 
     def __init__(self, channel_number, channel_info, hub) -> None:
         self.channel_number = channel_number
+        # Unconverted copies of the last payloads, exposed via diagnostics.
+        self.raw_channel_info = copy.deepcopy(channel_info)
+        self.raw_channel_status = {}
         self.channel_info = self.convert_channel_info(channel_info)
         self.hub = hub
         self.callbacks = []
@@ -410,6 +414,7 @@ class NavilinkChannel:
             self.callbacks.pop(self.callbacks.index(callback))
 
     def update_channel_status(self,channel_status):
+        self.raw_channel_status = copy.deepcopy(channel_status)
         self.channel_status = self.convert_channel_status(channel_status)
         if not self.waiting_for_response:
             self.publish_update()
@@ -440,71 +445,47 @@ class NavilinkChannel:
             self.waiting_for_response = False
 
     def convert_channel_status(self,channel_status):
-        channel_status["powerStatus"] = channel_status["powerStatus"] == 1
-        channel_status["onDemandUseFlag"] = channel_status["onDemandUseFlag"] == 1
-        channel_status["avgCalorie"] = channel_status["avgCalorie"]/2.0
-        if self.channel_info.get("temperatureType",2) == TemperatureType.CELSIUS.value:
-            if channel_status["unitType"] in [DeviceSorting.NFC.value,DeviceSorting.NCB_H.value,DeviceSorting.NFB.value,DeviceSorting.NVW.value,]:
-                GIUFactor = 100
-            else:
-                GIUFactor = 10
+        """Convert raw channel status values in place.
 
-            if channel_status["unitType"] in [
-                DeviceSorting.NPE.value,
-                DeviceSorting.NPN.value,
-                DeviceSorting.NPE2.value,
-                DeviceSorting.NCB.value,
-                DeviceSorting.NFC.value,
-                DeviceSorting.NCB_H.value,
-                DeviceSorting.CAS_NPE.value,
-                DeviceSorting.CAS_NPN.value,
-                DeviceSorting.CAS_NPE2.value,
-                DeviceSorting.NFB.value,
-                DeviceSorting.NVW.value,
-                DeviceSorting.CAS_NFB.value,
-                DeviceSorting.CAS_NVW.value,
-            ]:
-                channel_status["DHWSettingTemp"] = round(channel_status["DHWSettingTemp"] / 2.0, 1)
-                channel_status["avgInletTemp"] = round(channel_status["avgInletTemp"] / 2.0, 1)
-                channel_status["avgOutletTemp"] = round(channel_status["avgOutletTemp"] / 2.0, 1)            
-                for i in range(channel_status.get("unitCount",0)):
-                    channel_status["unitInfo"]["unitStatusList"][i]["gasInstantUsage"] = round((channel_status["unitInfo"]["unitStatusList"][i]["gasInstantUsage"] * GIUFactor)/ 10.0, 1)
-                    channel_status["unitInfo"]["unitStatusList"][i]["accumulatedGasUsage"] = round(channel_status["unitInfo"]["unitStatusList"][i]["accumulatedGasUsage"] / 10.0, 1)
-                    channel_status["unitInfo"]["unitStatusList"][i]["DHWFlowRate"] = round(channel_status["unitInfo"]["unitStatusList"][i]["DHWFlowRate"] / 10.0, 1)
-                    channel_status["unitInfo"]["unitStatusList"][i]["currentOutletTemp"] = round(channel_status["unitInfo"]["unitStatusList"][i]["currentOutletTemp"] / 2.0, 1)
-                    channel_status["unitInfo"]["unitStatusList"][i]["currentInletTemp"] = round(channel_status["unitInfo"]["unitStatusList"][i]["currentInletTemp"] / 2.0, 1)
-        elif self.channel_info.get("temperatureType",2) == TemperatureType.FAHRENHEIT.value:
-            if channel_status["unitType"] in [DeviceSorting.NFC.value,DeviceSorting.NCB_H.value,DeviceSorting.NFB.value,DeviceSorting.NVW.value,]:
-                GIUFactor = 10
-            else:
-                GIUFactor = 1
+        Every field is optional: different unit types (e.g. NCB-H combi
+        boilers vs. NPE tankless) report different key sets, and a missing key
+        must not abort the whole update.
+        """
+        if "powerStatus" in channel_status:
+            channel_status["powerStatus"] = channel_status["powerStatus"] == 1
+        if "onDemandUseFlag" in channel_status:
+            channel_status["onDemandUseFlag"] = channel_status["onDemandUseFlag"] == 1
+        _scale(channel_status, "avgCalorie", lambda v: v / 2.0)
 
-            if channel_status["unitType"] in [
-                DeviceSorting.NPE.value,
-                DeviceSorting.NPN.value,
-                DeviceSorting.NPE2.value,
-                DeviceSorting.NCB.value,
-                DeviceSorting.NFC.value,
-                DeviceSorting.NCB_H.value,
-                DeviceSorting.CAS_NPE.value,
-                DeviceSorting.CAS_NPN.value,
-                DeviceSorting.CAS_NPE2.value,
-                DeviceSorting.NFB.value,
-                DeviceSorting.NVW.value,
-                DeviceSorting.CAS_NFB.value,
-                DeviceSorting.CAS_NVW.value,
-            ]:
-                for i in range(channel_status.get("unitCount",0)):
-                    channel_status["unitInfo"]["unitStatusList"][i]["gasInstantUsage"] = round(channel_status["unitInfo"]["unitStatusList"][i]["gasInstantUsage"] * GIUFactor * 3.968, 1)
-                    channel_status["unitInfo"]["unitStatusList"][i]["accumulatedGasUsage"] = round(channel_status["unitInfo"]["unitStatusList"][i]["accumulatedGasUsage"] * 35.314667 / 10.0, 1)
-                    channel_status["unitInfo"]["unitStatusList"][i]["DHWFlowRate"] = round(channel_status["unitInfo"]["unitStatusList"][i]["DHWFlowRate"] / 37.85, 1)
+        unit_type = channel_status.get("unitType")
+        if unit_type not in CONVERTIBLE_UNIT_TYPES:
+            return channel_status
+        unit_list = channel_status.get("unitInfo",{}).get("unitStatusList",[])
+        temperature_type = self.channel_info.get("temperatureType",2)
+
+        if temperature_type == TemperatureType.CELSIUS.value:
+            GIUFactor = 100 if unit_type in HIGH_GIU_UNIT_TYPES else 10
+            for key in ("DHWSettingTemp","avgInletTemp","avgOutletTemp"):
+                _scale(channel_status, key, lambda v: round(v / 2.0, 1))
+            for unit in unit_list:
+                _scale(unit, "gasInstantUsage", lambda v: round((v * GIUFactor) / 10.0, 1))
+                _scale(unit, "accumulatedGasUsage", lambda v: round(v / 10.0, 1))
+                _scale(unit, "DHWFlowRate", lambda v: round(v / 10.0, 1))
+                _scale(unit, "currentOutletTemp", lambda v: round(v / 2.0, 1))
+                _scale(unit, "currentInletTemp", lambda v: round(v / 2.0, 1))
+        elif temperature_type == TemperatureType.FAHRENHEIT.value:
+            GIUFactor = 10 if unit_type in HIGH_GIU_UNIT_TYPES else 1
+            for unit in unit_list:
+                _scale(unit, "gasInstantUsage", lambda v: round(v * GIUFactor * 3.968, 1))
+                _scale(unit, "accumulatedGasUsage", lambda v: round(v * 35.314667 / 10.0, 1))
+                _scale(unit, "DHWFlowRate", lambda v: round(v / 37.85, 1))
 
         return channel_status
 
     def convert_channel_info(self,channel_info):
         if channel_info.get("temperatureType",2) == TemperatureType.CELSIUS.value:
-            channel_info["setupDHWTempMin"] = round(channel_info["setupDHWTempMin"]/ 2.0, 1)
-            channel_info["setupDHWTempMax"] = round(channel_info["setupDHWTempMax"]/ 2.0, 1)
+            for key in ("setupDHWTempMin","setupDHWTempMax"):
+                _scale(channel_info, key, lambda v: round(v / 2.0, 1))
 
         return channel_info
         
@@ -691,6 +672,37 @@ class TemperatureType(enum.Enum):
     UNKNOWN = 0
     CELSIUS = 1
     FAHRENHEIT = 2
+
+# Unit types whose status values are scaled by convert_channel_status.
+CONVERTIBLE_UNIT_TYPES = {
+    DeviceSorting.NPE.value,
+    DeviceSorting.NPN.value,
+    DeviceSorting.NPE2.value,
+    DeviceSorting.NCB.value,
+    DeviceSorting.NFC.value,
+    DeviceSorting.NCB_H.value,
+    DeviceSorting.CAS_NPE.value,
+    DeviceSorting.CAS_NPN.value,
+    DeviceSorting.CAS_NPE2.value,
+    DeviceSorting.NFB.value,
+    DeviceSorting.NVW.value,
+    DeviceSorting.CAS_NFB.value,
+    DeviceSorting.CAS_NVW.value,
+}
+
+# Unit types that report gasInstantUsage at 10x lower resolution.
+HIGH_GIU_UNIT_TYPES = {
+    DeviceSorting.NFC.value,
+    DeviceSorting.NCB_H.value,
+    DeviceSorting.NFB.value,
+    DeviceSorting.NVW.value,
+}
+
+def _scale(data, key, convert):
+    """Apply convert to data[key] in place if the key holds a number."""
+    value = data.get(key)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        data[key] = convert(value)
 
 class UnableToConnect(Exception):
     """Unable to connect to Navien Server Error"""

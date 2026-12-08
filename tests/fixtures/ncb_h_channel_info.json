@@ -1,0 +1,53 @@
+{
+  "protocolVersion": 1,
+  "clientID": "navilink-001122334455",
+  "sessionID": "1700000000",
+  "requestTopic": "cmd/2/navilink-001122334455/status/start",
+  "response": {
+    "countryCode": 1,
+    "deviceType": 2,
+    "macAddress": "001122334455",
+    "additionalValue": "0000",
+    "swVersion": 201457664,
+    "wifiRssiUse": 1,
+    "channelInfo": {
+      "channelCount": 1,
+      "channelList": [
+        {
+          "channelNumber": 1,
+          "channel": {
+            "unitType": 13,
+            "unitCount": 1,
+            "temperatureType": 2,
+            "setupDHWTempMin": 86,
+            "setupDHWTempMax": 140,
+            "setupHeatTempMin": 104,
+            "setupHeatTempMax": 180,
+            "onDemandUse": 2,
+            "heatControl": 3,
+            "wwsd": 2,
+            "commercialLock": 2,
+            "DHWTankSensorUse": 2,
+            "recirculationUse": 2,
+            "highTempDHWUse": 2,
+            "DHWUse": 2,
+            "reCirculationSetupTempMin": 104,
+            "reCirculationSetupTempMax": 180,
+            "panelDipSwitchInfo": 1024,
+            "mainDipSwitchInfo": 16,
+            "presumeHeatTempUse": 2,
+            "airSupplyReturnType": 0,
+            "DHWTankUse": 2,
+            "setupDHWTankTempMin": 0,
+            "setupDHWTankTempMax": 0,
+            "setupAirTempMin": 0,
+            "setupAirTempMax": 0,
+            "setupFanAirFlowMin": 0,
+            "setupFanAirFlowMax": 0,
+            "freezeProtectionUse": 2
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "protocolVersion": 1,
+  "clientID": "navilink-001122334455",
+  "sessionID": "1700000000",
+  "requestTopic": "cmd/2/navilink-001122334455/status/channelstatus",
+  "response": {
+    "countryCode": 1,
+    "deviceType": 2,
+    "macAddress": "001122334455",
+    "additionalValue": "0000",
+    "swVersion": 201457664,
+    "wifiRssi": 65,
+    "channelStatus": {
+      "channelNumber": 1,
+      "channel": {
+        "unitCount": 1,
+        "unitType": 13,
+        "operationUnitCount": 1,
+        "weeklyControl": 2,
+        "totalDayCount": 0,
+        "avgCalorie": 56,
+        "DHWSettingTemp": 122,
+        "heatSettingTemp": 180,
+        "powerStatus": 1,
+        "heatStatus": 1,
+        "onDemandUseFlag": 2,
+        "avgOutletTemp": 32,
+        "avgInletTemp": 32,
+        "avgSupplyTemp": 32,
+        "avgReturnTemp": 32,
+        "recirculationSettingTemp": 0,
+        "outdoorTemperature": 44,
+        "DHWTankSettingTemp": 0,
+        "airSettingTemp": 0,
+        "fanSettingAirFlow": 0,
+        "unitInfo": {
+          "unitNumberStart": 1,
+          "uintNumberEnd": 1,
+          "unitStatusList": [
+            {
+              "unitNumber": 1,
+              "controllerVersion": 523,
+              "panelVersion": 18,
+              "errorCode": 0,
+              "subErrorCode": 0,
+              "operationMode": 32,
+              "gasInstantUsage": 1417,
+              "accumulatedGasUsage": 272,
+              "currentOutletTemp": 121,
+              "DHWFlowRate": 60,
+              "currentInletTemp": 62,
+              "currentSupplyTemp": 140,
+              "currentReturnTemp": 123,
+              "currentRecirculationTemp": 0,
+              "currentSupplyAirTemp": 0,
+              "currentReturnAirTemp": 0,
+              "currentHeatFlowRate": 0,
+              "blowerCFM": 0,
+              "waterLevel": 0,
+              "thermostatStatus": 0,
+              "PoEStatus": 2,
+              "currentOutputTDSValue": 0,
+              "accumulatedWaterUsage": 0,
+              "daysFilterUsed": 0,
+              "CIPSolutionRemained": 2,
+              "CIPStatus": 0,
+              "CIPOperationTimeHour": 0,
+              "CIPOperationTimeMin": 0,
+              "filterStatus": 1,
+              "CIPSolutionSupplement": 2,
+              "numOfWaterUse": 0,
+              "numOfShortWaterUse": 0,
+              "currentDHWTankTemp": 0,
+              "freezeProtectionStatus": 2
+            }
+          ]
+        }
+      }
+    }
+  }
+}

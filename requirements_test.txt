@@ -1,0 +1,3 @@
+pytest
+aiohttp
+AWSIoTPythonSDK>=1.5.4
