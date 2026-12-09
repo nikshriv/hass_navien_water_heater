@@ -20,6 +20,9 @@ For manual installation:
 6. Restart Home Assistant
 7. Go to Device and Services under Settings in Home Assistant and add the Navien integration.
 
+## Reconfiguring an existing entry
+Requires Home Assistant 2024.11 or newer. Go to Settings → Devices & services → Navien, open the entry's ⋮ menu and choose **Reconfigure**. You can change the NaviLink username or password (leave the password blank to keep the current one), pick a different NaviLink device, and change the polling interval. The entry reloads with the new settings, and your entities and entity IDs stay the same as long as you keep the same device.
+
 ## Preheat/Recirculation "Hot Button" functionality
 For water heaters with hot water recirculation functionality (e.g. A or A2) via dedicated External Loop or [NaviCirc](https://www.navieninc.com/accessories/navicirc), you will also be able to directly control [Hot Button](https://www.navieninc.com/accessories/hotbutton) functionality if a Hot Button PCB is also installed. This PCB is pre-installed on A2 models, but must be [installed](https://www.navieninc.com/downloads/hotbutton-installation-instructions-en) as an [add-on kit](https://www.navieninc.com/products/npe-240a/accessories) for the older A models. Before purchasing this add-on kit, check your main PCB's model version (P20 or newer) IAW Step 2.2.4. The physical buttons _do not_ need to be connected to gain hot button functionality through this integration. _Check the NaviLink app to ensure everything is configured properly (Hot Button instead of Schedule options)_. If you install this integration without Hot Button functionality and later enable it, just Reload the integration to add the Recirculation switch entity. **You will have a recirculation switch entity that can be manually controlled via dashboard, voice commands, and/or automation!**
 
