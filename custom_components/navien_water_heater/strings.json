@@ -9,28 +9,42 @@
         "title": "NaviLink Credentials",
         "description": "Please enter your NaviLink account credentials"
       },
+      "reconfigure": {
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Leave blank to keep the current password."
+        },
+        "title": "Reconfigure NaviLink",
+        "description": "Update the NaviLink account for {title}. You can pick a different device and polling interval on the next screens."
+      },
       "pick_gateway": {
         "data": {
           "gatewayID": "NaviLink Device"
         },
         "title": "Select NaviLink Device",
-        "description": "Please select the NaviLink device you would like to set up. Listed below are the names you assigend to your NaviLink hub when you set it up."
+        "description": "Please select the NaviLink device you would like to set up. Listed below are the names you assigned to your NaviLink hub when you set it up."
       },
       "set_polling_interval": {
         "data": {
           "polling_interval": "Polling Interval"
         },
         "title": "NaviLink Polling Interval",
-        "description": "Indicate how often you would like to poll the NaviLink Hub (Minumum allowed interval is 10 seconds, maximum is 120 seconds.)"
+        "description": "Indicate how often you would like to poll the NaviLink Hub (Minimum allowed interval is 10 seconds, maximum is 120 seconds.)"
       }
     },
     "error": {
       "invalid_auth": "Invalid NaviLink user credentials",
-      "unknown": "Unknown error"
+      "unknown": "Unknown error",
+      "no_devices": "No NaviLink devices were found for this account"
     },
     "abort": {
       "reauth_successful": "Reauthorization successful",
-      "no_devices_available": "No devices available with the provided account credentials, aborting..."
+      "no_devices_available": "No devices available with the provided account credentials, aborting...",
+      "reconfigure_successful": "Reconfiguration successful",
+      "already_configured": "That NaviLink device is already set up in another entry"
     }
   }
 }

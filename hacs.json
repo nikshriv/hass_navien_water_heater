@@ -1,6 +1,9 @@
-
 {
   "name": "Navien Water Heater Custom Integration",
-  "domains": ["water_heater","sensor"],
-  "render_readme": true
+  "domains": [
+    "water_heater",
+    "sensor"
+  ],
+  "render_readme": true,
+  "homeassistant": "2024.11.0"
 }
