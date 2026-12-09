@@ -193,9 +193,21 @@ class NavilinkConnect():
         await self.disconnect(shutting_down=False)
 
     async def disconnect(self,shutting_down=True):
+        if shutting_down:
+            # Set this even when the link is already down, so the reconnect
+            # loop of an unloaded entry stops instead of running alongside
+            # the reloaded one.
+            self.shutting_down = True
         if self.client and self.connected:
             self.shutting_down = shutting_down
-            await self.loop.run_in_executor(None,self.client.disconnect)
+            try:
+                await self.loop.run_in_executor(None,self.client.disconnect)
+            except Exception as err:  # pylint: disable=broad-except
+                # A dead MQTT link times out on disconnect; there is nothing
+                # left to close, and raising here makes unload/reload fail.
+                _LOGGER.debug("Ignoring error while disconnecting from NaviLink: %r", err)
+            if shutting_down:
+                self.connected = False
 
     def _on_online(self):
         self.connected = True
